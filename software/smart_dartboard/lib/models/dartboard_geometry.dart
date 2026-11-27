@@ -2,59 +2,78 @@ import 'dart:math' as math;
 import 'dart_throw.dart';
 
 class DartboardGeometry {
-  // Rayons des zones (en millimètres par rapport au centre 0,0)
-  // À AJUSTER SELON LES DIMENSIONS RÉELLES DE TA CIBLE STM32
+  // Rayons réglementaires en millimètres
   static const double radiusInnerBull = 6.35;
   static const double radiusOuterBull = 15.9;
-  static const double radiusTripleInner = 99.0;
+  static const double radiusTripleInner = 97.0;
   static const double radiusTripleOuter = 107.0;
   static const double radiusDoubleInner = 162.0;
   static const double radiusDoubleOuter = 170.0;
 
-  // Ordre des secteurs sur la cible. 
-  // On commence à l'axe X positif (3 heures, la droite) et on tourne dans le sens anti-horaire.
-  // 3h = secteur 6, puis 13, puis 4, etc. Le secteur 20 est à 90° (midi).
+  // Ordre des secteurs en tournant dans le sens horaire à partir du 20 (en haut)
   static const List<int> sectors = [
-    6, 13, 4, 18, 1, 20, 5, 12, 9, 14, 11, 8, 16, 7, 19, 3, 17, 2, 15, 10
+    20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5
   ];
 
+  /// Convertit des coordonnées cartésiennes (x, y) en DartThrow
   static DartThrow calculateThrow(double x, double y) {
-    // 1. Calcul de la distance par rapport au centre (Théorème de Pythagore)
     final double radius = math.sqrt(x * x + y * y);
 
-    // 2. Détermination de la zone touchée (Multiplicateur)
+    // 1. En dehors de la cible
     if (radius > radiusDoubleOuter) {
-      return DartThrow(sector: 0, multiplier: 0); // Hors cible (Miss)
+      return DartThrow(
+        sector: 0,
+        multiplier: Multiplier.single,
+        x: x,
+        y: y,
+      );
     }
+
+    // 2. Double Bull (50 pts)
     if (radius <= radiusInnerBull) {
-      return DartThrow(sector: 50, multiplier: 1); // Bullseye rouge (compte souvent comme double 25 selon les jeux, mais 50 est standard)
+      return DartThrow(
+        sector: 25,
+        multiplier: Multiplier.double,
+        x: x,
+        y: y,
+      );
     }
+
+    // 3. Simple Bull (25 pts)
     if (radius <= radiusOuterBull) {
-      return DartThrow(sector: 25, multiplier: 1); // Bullseye vert
+      return DartThrow(
+        sector: 25,
+        multiplier: Multiplier.single,
+        x: x,
+        y: y,
+      );
     }
 
-    int multiplier = 1; // Simple par défaut
+    // 4. Calcul de l'angle pour trouver le secteur (0 à 359°)
+    // atan2(y, x) donne 0 à droite (est), nous voulons 0 en haut (nord = 20)
+    double angle = math.atan2(y, x) * (180 / math.pi);
+    // Rotation pour aligner le 20 à 90° trigonométrique vers le haut
+    double normalizedAngle = (90 - angle) % 360;
+    if (normalizedAngle < 0) normalizedAngle += 360;
+
+    // Décalage d'un demi-secteur (9°) car le 20 s'étend de -9° à +9°
+    final double sectorAngle = (normalizedAngle + 9) % 360;
+    final int sectorIndex = (sectorAngle / 18).floor() % 20;
+    final int sectorValue = sectors[sectorIndex];
+
+    // 5. Détermination du multiplicateur selon le rayon
+    Multiplier multiplier = Multiplier.single;
     if (radius >= radiusTripleInner && radius <= radiusTripleOuter) {
-      multiplier = 3;
+      multiplier = Multiplier.triple;
     } else if (radius >= radiusDoubleInner && radius <= radiusDoubleOuter) {
-      multiplier = 2;
+      multiplier = Multiplier.double;
     }
 
-    // 3. Calcul de l'angle (en degrés)
-    // atan2 renvoie l'angle en radians de -π à +π. On convertit en degrés.
-    double angleDegrees = math.atan2(y, x) * 180 / math.pi;
-    
-    // Normalisation de l'angle pour l'avoir entre 0° et 360°
-    if (angleDegrees < 0) {
-      angleDegrees += 360;
-    }
-
-    // 4. Détermination du secteur (1 à 20)
-    // La cible a 20 secteurs, donc chaque secteur fait 18° (360 / 20).
-    // On décale de +9° car le secteur 6 (à l'axe X, 0°) s'étend de -9° à +9°.
-    int sectorIndex = ((angleDegrees + 9) % 360) ~/ 18;
-    int sector = sectors[sectorIndex];
-
-    return DartThrow(sector: sector, multiplier: multiplier);
+    return DartThrow(
+      sector: sectorValue,
+      multiplier: multiplier,
+      x: x,
+      y: y,
+    );
   }
 }

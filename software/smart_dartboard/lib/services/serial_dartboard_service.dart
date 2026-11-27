@@ -13,19 +13,23 @@ class SerialDartboardService implements DartboardService {
   Stream<String> get incomingData => _controller.stream;
 
 /// Ne conserve que les vrais ports série USB (STM32, FTDI, CH340, CP210x, etc.)
-  static List<String> getAvailablePorts() {
-    return SerialPort.availablePorts.where((port) {
-      final p = port.toLowerCase();
-      // Exclusion des périphériques Bluetooth et ports virtuels macOS
-      if (p.contains('bluetooth') || 
-          p.contains('casque') || 
-          p.contains('airpods') || 
-          p.contains('debug-console')) {
-        return false;
-      }
-      // Priorité aux interfaces USB standard
-      return p.contains('usb') || p.contains('tty.') || p.contains('cu.');
-    }).toList();
+static List<String> getAvailablePorts() {
+    try {
+      return SerialPort.availablePorts.where((port) {
+        final p = port.toLowerCase();
+        // Exclusion des périphériques Bluetooth et ports virtuels macOS
+        if (p.contains('bluetooth') ||
+            p.contains('casque') ||
+            p.contains('airpods') ||
+            p.contains('debug-console')) {
+          return false;
+        }
+        // Priorité aux interfaces USB standard
+        return p.contains('usb') || p.contains('tty.') || p.contains('cu.');
+      }).toList();
+    } catch (e) {
+      return [];
+    }
   }
   /// Démarre l'écoute sur un port donné (ex: "/dev/tty.usbmodem...")
   bool connect(String portName, {int baudRate = 115200}) {

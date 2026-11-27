@@ -4,7 +4,7 @@ class CheckoutAssistant {
 
   // Table complète des checkouts officiels (scores de 2 à 170)
   static const Map<int, List<String>> _checkoutTable = {
-    // 170 - 150
+   
     170: ['T20', 'T20', 'Bullseye'],
     167: ['T20', 'T19', 'Bullseye'],
     164: ['T20', 'T18', 'Bullseye'],
@@ -19,8 +19,6 @@ class CheckoutAssistant {
     152: ['T20', 'T20', 'D16'],
     151: ['T20', 'T17', 'D20'],
     150: ['T20', 'T18', 'D18'],
-
-    // 149 - 130
     149: ['T20', 'T19', 'D16'],
     148: ['T20', 'T16', 'D20'],
     147: ['T20', 'T17', 'D18'],
@@ -41,8 +39,6 @@ class CheckoutAssistant {
     132: ['T20', 'T16', 'D12'],
     131: ['T20', 'T13', 'D16'],
     130: ['T20', 'T20', 'D5'],
-
-    // 129 - 110
     129: ['T19', 'T16', 'D12'],
     128: ['T18', 'T14', 'D16'],
     127: ['T20', 'T17', 'D8'],
@@ -63,8 +59,6 @@ class CheckoutAssistant {
     112: ['T20', 'T12', 'D8'],
     111: ['T20', 'S19', 'D16'],
     110: ['T20', 'S18', 'D16'],
-
-    // 109 - 91
     109: ['T19', 'S20', 'D16'],
     108: ['T19', 'S19', 'D16'],
     107: ['T19', 'S18', 'D16'],
@@ -84,8 +78,6 @@ class CheckoutAssistant {
     93: ['T19', 'D18'],
     92: ['T20', 'D16'],
     91: ['T17', 'D20'],
-
-    // 90 - 71
     90: ['T18', 'D18'],
     89: ['T19', 'D16'],
     88: ['T16', 'D20'],
@@ -106,8 +98,6 @@ class CheckoutAssistant {
     73: ['T19', 'D8'],
     72: ['T16', 'D12'],
     71: ['T13', 'D16'],
-
-    // 70 - 41
     70: ['T18', 'D8'],
     69: ['T15', 'D12'],
     68: ['T16', 'D10'],
@@ -138,8 +128,6 @@ class CheckoutAssistant {
     43: ['S11', 'D16'],
     42: ['S10', 'D16'],
     41: ['S9', 'D16'],
-
-    // 40 - 2 (Sorties directes en doubles ou préparatoires simples)
     40: ['D20'],
     39: ['S7', 'D16'],
     38: ['D19'],

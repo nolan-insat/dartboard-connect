@@ -52,3 +52,4 @@ macos/Flutter/ephemeral/
 macos/Pods/
 Podfile.lock
 .symlinks/
+android/build/
